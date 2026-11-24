@@ -361,9 +361,9 @@ Please
 
 ## Disambiguation
 
-- `lite`'s GitHub repository is
-[flexsync-rs/lite](https://github.com/flexsync-rs/lite), but it's _not_
-`async`-specific at all.
-- _Not_ related to [github.com/lite](https://github.com/lite), [`LightWeight`
+- `lite`'s GitHub repository _is_
+[`flexsync-rs/lite`](https://github.com/flexsync-rs/lite), but it's _not_
+`flexsync`-specific or `async`-specific at all.
+- _Not_ related to [`github.com/lite`](https://github.com/lite), [`LightWeight`
 crate](https://crates.io/crates/LightWeight) (yanked as of 2026), or any other
 project with a similar name.
