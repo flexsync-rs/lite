@@ -1,5 +1,5 @@
 # Any differences between this file and neighbor ../*/Cargo.toml files are in leading comment
-# characters, so their char-by-char diffs are always same.
+# characters ONLY, so their char-by-char diffs are always same.
 #
 # If there's any text comment on line(s) just before/after any commented out TOML, have a line with
 # an empty comment between them. That allows use of Rewrap for the whole file and it prevents Rewrap
