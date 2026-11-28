@@ -45,10 +45,10 @@ unknown_lints = { level = "forbid"}
 [dependencies]
 
 # `no-link` is imported in src/lib.rs only for x.y.{1, 4, 7...}+LITE versions of `lite`, that is,
-# ones with a "lite_on_nightly" feature.
+# and only under "lite_on_nightly" feature.
 #
 # But, even if `no-link` would be listed here as a dependency regardless of the feature(s),
-# consumers _would_ still link successfully if `no-link` were not imported in any Rust source file.
+# consumers _would_ still link successfully unless `no-link` were _imported_ in a Rust source file.
 #
 #no-link = {version = "0.2.2", optional = true}
 

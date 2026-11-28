@@ -20,13 +20,13 @@
 
 ## publishing and yanking
 
-_Never_ allow a `+LITE` version to be the highest. That would break full
+_Never_ allow a `+LITE` version to be the highest published one. That would break full
 functionality for `nightly` users. Unless they choose
 `features=["lite_on_nightly"]`, they expect full functionality (from a
 `+NIGHTLY` version). But if a `+LITE` version is the highest, their crates
 resolve to it automatically _even_ without `features=["lite_on_nightly"]`!
 
-Aim for `+NIGHTLY` to be the _highest_ published version. Otherwise it _is_ OK
+Aim for `+NIGHTLY` to be the _highest_ published version. Otherwise it is _OK_
 for `+FULL` to be the highest.
 
 ### publishing to crates.io
@@ -49,3 +49,13 @@ because we intentionally make the build fail unless all consumers set
 `default-features=false`.
 
 ### yanking
+
+## TODO
+
+```bash
+cmp -l version_full/Cargo.toml version_lite/Cargo.toml | gawk '{printf "@%04d: %c -> %c\n", $1, strtonum(0$2), strtonum(0$3)}'
+```
+
+```bash
+ git diff --no-index --word-diff=color --word-diff-regex=. version_full/Cargo.toml version_lite/Cargo.toml
+ ```

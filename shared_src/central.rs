@@ -4,13 +4,15 @@ mod use_no_link_if_lite_on_nightly {
     use no_link as _;
 }
 
+#[doc(hidden)]
+pub mod validate;
+
 const _VERIFY_DEFAULT_FEATURE_IS_DISABLED: () = {
     #[cfg(feature = "default_feature")]
     compile_error!("Disable default features for `lite` crate. And there's more. Read the docs!");
 };
 
-#[doc(hidden)]
-pub mod validate;
+use core::mem::MaybeUninit;
 
 #[macro_export]
 macro_rules! check_my_crate_manifest {
@@ -95,3 +97,8 @@ check_my_crate_manifest!(specifies_rust_version_only_for_lite_or_nightly);
 check_my_crate_manifest!(specifies_lite_on_nightly_feature);
 #[cfg(debug_assertions)]
 check_my_crate_manifest!();
+
+pub const unsafe fn zst_value<T>() -> T {
+    assert!(core::mem::size_of::<T>() == 0);
+    unsafe { MaybeUninit::zeroed().assume_init() }
+}
