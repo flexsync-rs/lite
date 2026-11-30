@@ -31,7 +31,7 @@ const _VERIFY_DEFAULT_FEATURE_IS_DISABLED: () = {
 
 const _VERIFY_ON_LITE_CONST: () = {
     if crate::ON_LITE && !LITE_ON_NIGHTLY_FEATURE_ENABLED {
-        panic!("You're likely using version x.y.z+LITE of lite crate. Enable its lite_on_nightly feature in your Cargo.toml. If that version is the highest matching/compatible version available, report this at https://github.com/flexsync-rs/lite/issues.");
+        panic!("You're likely using a pinned version x.y.z+LITE of lite crate. If you do want its `+LITE` version, (1) unpin that version, and (2) enable its lite_on_nightly feature in your Cargo.toml. If that version is the highest matching/compatible version available, report this at https://github.com/flexsync-rs/lite/issues.");
     } else if !crate::ON_LITE && LITE_ON_NIGHTLY_FEATURE_ENABLED {
         panic!("You're likely using an accidental/errornous version of lite crate. Report this at https://github.com/flexsync-rs/lite/issues.")
     }
@@ -78,8 +78,6 @@ macro_rules! internal_check_my_crate_manifest {
     (@param $version_stream:expr, specifies_lite_on_nightly_feature
 
  $(, $param:tt )* ) => {{
-        /* @TODO if we ever offer this for user crate's validation:
-
         #![allow(unexpected_cfgs)]
 
         #[cfg(feature = "lite_on_nightly")]
@@ -87,8 +85,7 @@ macro_rules! internal_check_my_crate_manifest {
         #[cfg(not(feature = "lite_on_nightly"))]
         const LITE_ON_NIGHTLY_FEATURE_ENABLED: ::core::primitive::bool = false;
 
-        $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if(LITE_ON_NIGHTLY_FEATURE_ENABLED);*/
-
+        $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if(LITE_ON_NIGHTLY_FEATURE_ENABLED);
         $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if($crate::LITE_ON_NIGHTLY_FEATURE_ENABLED);
 
         $crate::internal_check_my_crate_manifest!(@param $version_stream, $( $param ),*);
@@ -113,7 +110,7 @@ check_my_crate_manifest!(
     specifies_lite_on_nightly_feature,
     specifies_rust_version_only_for_lite_or_nightly
 );
-// The order doesn't matter
+// Test that the order doesn't matter:
 #[cfg(debug_assertions)]
 check_my_crate_manifest!(
     specifies_rust_version_only_for_lite_or_nightly,

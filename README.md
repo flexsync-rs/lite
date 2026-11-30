@@ -41,7 +41,7 @@ You can only _activate_ `lite` versions of _all_ `lite`-enabled dependencies
 
 To disable `lite` versions of selected dependencies:
 - pin selected `lite`-enabled crates to their `+FULL` version; or
-- use [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides)) in the root of the workspace - though this defeats `lite`'s purpose.
+- use [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides)) in the root of the workspace. That takea a lot of work and it defeats `lite`'s purpose.
 
 ### scope: cargo only
 
