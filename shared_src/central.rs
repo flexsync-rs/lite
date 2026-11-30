@@ -85,6 +85,7 @@ macro_rules! internal_check_my_crate_manifest {
         #[cfg(not(feature = "lite_on_nightly"))]
         const LITE_ON_NIGHTLY_FEATURE_ENABLED: ::core::primitive::bool = false;
 
+        assert!(LITE_ON_NIGHTLY_FEATURE_ENABLED == $crate::LITE_ON_NIGHTLY_FEATURE_ENABLED );
         $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if(LITE_ON_NIGHTLY_FEATURE_ENABLED);
         $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if($crate::LITE_ON_NIGHTLY_FEATURE_ENABLED);
 

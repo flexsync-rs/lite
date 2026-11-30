@@ -39,9 +39,13 @@ path), or for dependencies from GIT.
 You can only _activate_ `lite` versions of _all_ `lite`-enabled dependencies
 (direct or indirect), or none. No granularity.
 
-To disable `lite` versions of selected dependencies:
+In theory, you could disable `lite` versions of selected dependencies, either:
 - pin selected `lite`-enabled crates to their `+FULL` version; or
-- use [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides)) in the root of the workspace. That takea a lot of work and it defeats `lite`'s purpose.
+- use [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides)) in the root of the workspace. That takes a lot of work and it defeats `lite`'s purpose.
+
+However, even the first method above (pinning selected `lite`-enabled crates to their `+FULL` versions) will not work if you use `+LITE` versions of `lite` and some other `lite`-enabled dependencies. That's because all `lite`-enabled crates should validate that their version (`+FULL`, `+LITE` or `+NIGHTLY`) is compatible with version (`+FULL`, `+LITE` or `+NIGHTLY`) of `lite` crate itself.
+
+If (maintainers of) some `lite`-enabled dependencies choose not to perform that validation, their crate _will_ work with `lite`. But they and/or their consumers/dependends may introduce errors that will not be caught earlier.
 
 ### scope: cargo only
 
