@@ -25,7 +25,6 @@ edition = "2021"
 #
 #rust-version = "1.102.0"
 
-readme = "../README.md"
 license = "BSD-2-Clause OR Apache-2.0 OR MIT"
 
 authors = ["Peter Lyons Kehl<peter.kehl@gmail.com>"]
