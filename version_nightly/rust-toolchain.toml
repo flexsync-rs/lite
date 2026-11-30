@@ -1,3 +1,5 @@
+# This file does _not_ apply to dependent crates, and that's OK. It's just a
+# helper for lite's maintenance.
 [toolchain]
 #channel = "stable"
  channel = "nightly"

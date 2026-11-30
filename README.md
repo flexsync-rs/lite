@@ -31,8 +31,8 @@ To achieve that, follow this to:
 ### scope: only crates.io
 
 All this applies _only_ to library crates published on crates.io (or compatible
-registries). This does _not_ work for local dependencies (by path), or for
-dependencies from GIT.
+registries). This does _not (and will _not_) work for local dependencies (by
+path), or for dependencies from GIT.
 
 ### scope: activate all - or none
 
@@ -54,10 +54,10 @@ errors.
 
 ### lite-enabled: versions or features?
 
-`lite` concentrates on alternative _versions_ where a library simplifies its
-code (and often skips some dependencies). It, on its own, does _not_ need
-`lite`-enabled crates to have any special _features_ (defined in a crate's
-`Cargo.toml`, see [The Cargo Book >
+Making library crates `lite`-enabled concentrates on alternative _versions_
+where the library simplifies its code (and often skips some dependencies). It,
+on its own, does _not_ need `lite`-enabled crates to have any special _features_
+(defined in a crate's `Cargo.toml`, see [The Cargo Book >
 Features](https://doc.rust-lang.org/cargo/reference/features.html)).
 
 However, maintenance of a `lite`-enabled library is probably easier with a
@@ -72,8 +72,9 @@ source files). For that we suggest:
   [`core::compile_error!`](https://doc.rust-lang.org/core/macro.compile_error.html)
   if `lite_on_nightly` is used outside the `LITE` version of your crate.
 
-(`lite` crate itself also has a _feature_ `lite_on_nightly`, which is used to
-pin `lite` versions of any `lite`-enabled crates.)
+(`lite` crate **itself** also has a _feature_ `lite_on_nightly`, which is used
+to pin `lite` versions of any `lite`-enabled crates. But this feature itself
+doesn't add any consumer-crate-facing functionality.)
 
 ### optionally both: versions and lightweight features
 
@@ -330,21 +331,45 @@ _-lib-lite._ _CAN'T_ auto-update to/match (the next, or any newer) *+for-bin.
 
 0.0.1-for-bin <- linked with exact ="= version" <--- 1.1.4+for-bin
 
-## Internal/GIT: Symlinks
+## special: symlinks
 
-This repository uses symlins. You need an OS and a filesystem that supports
-them, if you want to use it locally (which we do _not_ recommend anyway).
+This repository uses symlinks. You need an OS and a filesystem that supports
+them, if you want to use it (as a dependency) locally (which we do _not_
+recommend anyway).
 
-That does _not_ affect `crates.io` and any consumers that depend on `lite` from
+That does _not_ affect `crates.io` or any consumers that depend on `lite` from
 `crates.io`.
+
+## special: handling nightly-only crates
+
+This _works_ for `nightly`-only crates out of the box, but only if you are OK
+with using a "floating"/unpinned recent `nightly`. _Not_ if you need to pin a
+specific (date-based) version of `nightly` Rust.
+
+That's because in `rust-version` in `Cargo.toml` we specify Rust version
+_number_, but that can't specify it as `nightly`, be a chosen date-based `nightly`, or enforce it to be `nightly`.
+Normally, current `nightly` is two minor versions ahead of current `stable`. So,
+whatever future Rust version _number_ (that is, higher than _current_ `stable`,
+therefore _currently_ `nightly`) we choose in `rust-version` in `Cargo.toml`, it
+_will_ become a `stable` version _number_, within 12 weeks (or within 6
+weeks, depending on which `nightly` version you use).
+
+We _do_ ensure that `+LITE` and `+NIGHTLY` are used with `nightly` only (the
+check is in [`version_lite/src/central.rs`](version_nightly/src/central.rs) -> `_VERIFY_ON_LITE_CONST` and the same
+for `version_nightly/`). But we can't _choose_ the toolchain being used by the
+dependent (root) crate/package.
+
+The core problem: We _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`) as those `nightly` version numbers become `stable` version numbers. That works well with `stable`-compatible crates, and with "floating" (unpinned) `nightly`-compatible crates. However, it doesn't work with `nightly`-only crates that need a _pinned_ (date-based) version of `nightly`.
+
+Solution:
+
+1. Include `+NIGHTLY`-version-of-`lite`-based `Cargo.lock` in your GIT/version control repository. That will continue to work even once that `+NIGHTLY` version of `lite` gets yanked.
+2. Include `+LITE`-version-of-`lite`-based `Cargo+LITE.lock` (a copy of `Cargo.lock` when using a `+LITE` version of `lite`).
+
+This does not work for common (static) library crates (and it shouldn't be needed there). It works where expected: For workspaces or binary/shared object/wasm... "root" crates.
 
 ## See also
 
-- [Cargo Reference > Manifest > The version
-  Field](https://doc.rust-lang.org/cargo/reference/manifest.html#the-version-field)
-  (among other): "The _pre-release_ part may be separated with _periods_ to
-  distinguish separate _components_. Numeric components will use numeric
-  comparison..."
 - [Cargo Reference > Specifying Dependencies >
   Pre-releases](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#pre-releases)
 - [Cargo Reference > Specifying Dependencies >Version

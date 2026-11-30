@@ -1,8 +1,25 @@
+use core::mem::MaybeUninit;
+
 mod use_no_link_if_lite_on_nightly {
+    // We allow unexpected_cfgs lint here, so that we use the same code on `+LITE` and on
+    // `+FULL`/`+NIGHTLY` versions.
     #![allow(unexpected_cfgs)]
+
     #[cfg(feature = "lite_on_nightly")]
     use no_link as _;
 }
+
+mod feature {
+    #![allow(unexpected_cfgs)]
+
+    #[cfg(feature = "lite_on_nightly")]
+    pub const LITE_ON_NIGHTLY_FEATURE_ENABLED: bool = true;
+
+    #[cfg(not(feature = "lite_on_nightly"))]
+    pub const LITE_ON_NIGHTLY_FEATURE_ENABLED: bool = false;
+}
+
+pub use feature::LITE_ON_NIGHTLY_FEATURE_ENABLED;
 
 #[doc(hidden)]
 pub mod validate;
@@ -12,7 +29,14 @@ const _VERIFY_DEFAULT_FEATURE_IS_DISABLED: () = {
     compile_error!("Disable default features for `lite` crate. And there's more. Read the docs!");
 };
 
-use core::mem::MaybeUninit;
+const _VERIFY_ON_LITE_CONST: () = {
+    if crate::ON_LITE && !LITE_ON_NIGHTLY_FEATURE_ENABLED {
+        panic!("You're likely using version x.y.z+LITE of lite crate. Enable its lite_on_nightly feature in your Cargo.toml. If that version is the highest matching/compatible version available, report this at https://github.com/flexsync-rs/lite/issues.");
+    } else if !crate::ON_LITE && LITE_ON_NIGHTLY_FEATURE_ENABLED {
+        panic!("You're likely using an accidental/errornous version of lite crate. Report this at https://github.com/flexsync-rs/lite/issues.")
+    }
+    assert!(crate::ON_LITE == LITE_ON_NIGHTLY_FEATURE_ENABLED);
+};
 
 #[macro_export]
 macro_rules! check_my_crate_manifest {
@@ -39,7 +63,7 @@ macro_rules! internal_check_my_crate_manifest {
                 // "if one of these values is not provided in the manifest... set to the empty
                 // string"
                 const CARGO_PKG_VERSION_PATCH: &::core::primitive::str = ::core::env!("CARGO_PKG_VERSION_PATCH");
-                $crate::central::validate::parse_version_patch(CARGO_PKG_VERSION_PATCH)
+                $crate::validate::parse_version_patch(CARGO_PKG_VERSION_PATCH)
             };
             {
                 const CARGO_PKG_VERSION: &::core::primitive::str =
@@ -54,6 +78,8 @@ macro_rules! internal_check_my_crate_manifest {
     (@param $version_stream:expr, specifies_lite_on_nightly_feature
 
  $(, $param:tt )* ) => {{
+        /* @TODO if we ever offer this for user crate's validation:
+
         #![allow(unexpected_cfgs)]
 
         #[cfg(feature = "lite_on_nightly")]
@@ -61,7 +87,9 @@ macro_rules! internal_check_my_crate_manifest {
         #[cfg(not(feature = "lite_on_nightly"))]
         const LITE_ON_NIGHTLY_FEATURE_ENABLED: ::core::primitive::bool = false;
 
-        $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if(LITE_ON_NIGHTLY_FEATURE_ENABLED);
+        $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if(LITE_ON_NIGHTLY_FEATURE_ENABLED);*/
+
+        $version_stream.assert_specifies_feature_lite_on_nightly_exactly_if($crate::LITE_ON_NIGHTLY_FEATURE_ENABLED);
 
         $crate::internal_check_my_crate_manifest!(@param $version_stream, $( $param ),*);
     }};
@@ -98,7 +126,18 @@ check_my_crate_manifest!(specifies_lite_on_nightly_feature);
 #[cfg(debug_assertions)]
 check_my_crate_manifest!();
 
-pub const unsafe fn zst_value<T>() -> T {
-    assert!(core::mem::size_of::<T>() == 0);
+pub const fn assert_on_lite() {
+    assert!(crate::ON_LITE, "Expecting ::lite::ON_LITE to be true.");
+}
+
+/// Dummy constructor of zero sized instances.
+///
+/// Use only if [`crate::ON_LITE`] is `true`, that is, on `+LITE` versions only.
+pub const unsafe fn zst_value_on_lite<T>() -> T {
+    assert_on_lite();
+    assert!(
+        core::mem::size_of::<T>() == 0,
+        "Use ::lite::zst_value_on_lite() only for zero-sized types."
+    );
     unsafe { MaybeUninit::zeroed().assume_init() }
 }
