@@ -36,6 +36,9 @@ keywords = ["lightweight", "lite", "no-std", "no_std", "rust-patterns"]
 
 repository = "https://github.com/flexsync-rs/lite"
 
+# rust-toolchain.toml from dependencies is ignored
+exclude = ["rust-toolchain.toml"]
+
 [lints.rust]
 # We do allow unexpected_cfgs locally, so that we can have all checks in src/lib.rs instead of
 # build.rs, and we can re-use same src/lib.rs across all three version streams of `lite` crate.
