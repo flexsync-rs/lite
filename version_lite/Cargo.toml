@@ -35,8 +35,11 @@ keywords = ["lightweight", "lite", "no-std", "no_std", "rust-patterns"]
 
 repository = "https://github.com/flexsync-rs/lite"
 
-# rust-toolchain.toml from dependencies is ignored
-exclude = ["rust-toolchain.toml"]
+# - rust-toolchain.toml from dependencies is ignored anyway, but exclude it to make it explicit
+# - shared_src/, shared_tests/ and version_full/ would be otherwise added only for +FULL version (in
+#   the root of this GIT repository), but we list it here even in `version_lite/Cargo.toml` and
+#   `version_nightly/Cargo.toml`, so as to make this consistent
+exclude = [".gitignore", ".markdownlint.json", "rust-toolchain.toml", "shared_src/**", "shared_tests/**", "version_full/**"]
 
 [lints.rust]
 # We do allow unexpected_cfgs locally, so that we can have all checks in src/lib.rs instead of

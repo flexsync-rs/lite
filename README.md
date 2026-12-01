@@ -41,11 +41,22 @@ You can only _activate_ `lite` versions of _all_ `lite`-enabled dependencies
 
 In theory, you could disable `lite` versions of selected dependencies, either:
 - pin selected `lite`-enabled crates to their `+FULL` version; or
-- use [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides)) in the root of the workspace. That takes a lot of work and it defeats `lite`'s purpose.
+- use
+  [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section)
+  or ([`path
+  overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides))
+  in the root of the workspace. That takes a lot of work and it defeats `lite`'s
+  purpose.
 
-However, even the first method above (pinning selected `lite`-enabled crates to their `+FULL` versions) will not work if you use `+LITE` versions of `lite` and some other `lite`-enabled dependencies. That's because all `lite`-enabled crates should validate that their version (`+FULL`, `+LITE` or `+NIGHTLY`) is compatible with version (`+FULL`, `+LITE` or `+NIGHTLY`) of `lite` crate itself.
+However, even the first method above (pinning selected `lite`-enabled crates to
+their `+FULL` versions) will not work if you use `+LITE` versions of `lite` and
+some other `lite`-enabled dependencies. That's because all `lite`-enabled crates
+should validate that their version (`+FULL`, `+LITE` or `+NIGHTLY`) is
+compatible with version (`+FULL`, `+LITE` or `+NIGHTLY`) of `lite` crate itself.
 
-If (maintainers of) some `lite`-enabled dependencies choose not to perform that validation, their crate _will_ work with `lite`. But they and/or their consumers/dependends may introduce errors that will not be caught earlier.
+If (maintainers of) some `lite`-enabled dependencies choose not to perform that
+validation, their crate _will_ work with `lite`. But they and/or their
+consumers/dependends may introduce errors that will not be caught earlier.
 
 ### scope: cargo only
 
@@ -127,8 +138,10 @@ We do _not_ use:
 - [overriding
   dependencies](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html)
   with
-  - [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section) or
-  - ([`path overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides))
+  - [`patch`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#the-patch-section)
+    or
+  - ([`path
+    overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides))
 - [pre-release
   versions](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#pre-releases)
 
@@ -356,26 +369,36 @@ with using a "floating"/unpinned recent `nightly`. _Not_ if you need to pin a
 specific (date-based) version of `nightly` Rust.
 
 That's because in `rust-version` in `Cargo.toml` we specify Rust version
-_number_, but that can't specify it as `nightly`, be a chosen date-based `nightly`, or enforce it to be `nightly`.
-Normally, current `nightly` is two minor versions ahead of current `stable`. So,
-whatever future Rust version _number_ (that is, higher than _current_ `stable`,
-therefore _currently_ `nightly`) we choose in `rust-version` in `Cargo.toml`, it
-_will_ become a `stable` version _number_, within 12 weeks (or within 6
-weeks, depending on which `nightly` version you use).
+_number_, but that can't specify it as `nightly`, be a chosen date-based
+`nightly`, or enforce it to be `nightly`. Normally, current `nightly` is two
+minor versions ahead of current `stable`. So, whatever future Rust version
+_number_ (that is, higher than _current_ `stable`, therefore _currently_
+`nightly`) we choose in `rust-version` in `Cargo.toml`, it _will_ become a
+`stable` version _number_, within 12 weeks (or within 6 weeks, depending on
+which `nightly` version you use).
 
 We _do_ ensure that `+LITE` and `+NIGHTLY` are used with `nightly` only (the
-check is in [`version_lite/src/central.rs`](version_nightly/src/central.rs) -> `_VERIFY_ON_LITE_CONST` and the same
-for `version_nightly/`). But we can't _choose_ the toolchain being used by the
-dependent (root) crate/package.
+check is in [`version_lite/src/central.rs`](version_nightly/src/central.rs) ->
+`_VERIFY_ON_LITE_CONST` and the same for `version_nightly/`). But we can't
+_choose_ the toolchain being used by the dependent (root) crate/package.
 
-The core problem: We _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`) as those `nightly` version numbers become `stable` version numbers. That works well with `stable`-compatible crates, and with "floating" (unpinned) `nightly`-compatible crates. However, it doesn't work with `nightly`-only crates that need a _pinned_ (date-based) version of `nightly`.
+The core problem: We _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`)
+as those `nightly` version numbers become `stable` version numbers. That works
+well with `stable`-compatible crates, and with "floating" (unpinned)
+`nightly`-compatible crates. However, it doesn't work with `nightly`-only crates
+that need a _pinned_ (date-based) version of `nightly`.
 
 Solution:
 
-1. Include `+NIGHTLY`-version-of-`lite`-based `Cargo.lock` in your GIT/version control repository. That will continue to work even once that `+NIGHTLY` version of `lite` gets yanked.
-2. Include `+LITE`-version-of-`lite`-based `Cargo+LITE.lock` (a copy of `Cargo.lock` when using a `+LITE` version of `lite`).
+1. Include `+NIGHTLY`-version-of-`lite`-based `Cargo.lock` in your GIT/version
+   control repository. That will continue to work even once that `+NIGHTLY`
+   version of `lite` gets yanked.
+2. Include `+LITE`-version-of-`lite`-based `Cargo+LITE.lock` (a copy of
+   `Cargo.lock` when using a `+LITE` version of `lite`).
 
-This does not work for common (static) library crates (and it shouldn't be needed there). It works where expected: For workspaces or binary/shared object/wasm... "root" crates.
+This does not work for common (static) library crates (and it shouldn't be
+needed there). It works where expected: For workspaces or binary/shared
+object/wasm... "root" crates.
 
 ## See also
 

@@ -57,7 +57,8 @@ cargo publish --no-default-features --features lite_on_nightly
 ```
 
 because we intentionally make the build fail unless all consumers set
-`default-features=false` (and on `+LITE` versions we make the build fail unless feature `lite_on_nightly` is enabled).
+`default-features=false` (and on `+LITE` versions we make the build fail unless
+feature `lite_on_nightly` is enabled).
 
 ### yanking
 
