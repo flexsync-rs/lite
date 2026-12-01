@@ -133,7 +133,8 @@ The core problem that `lite` approach solves is achieving contradictory goals:
 
 ### other ways considered
 
-We do _not_ use:
+The following methods are impossible to apply to transient dependencies while
+achieving our [goals](#goals):
 
 - [overriding
   dependencies](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html)
@@ -144,9 +145,11 @@ We do _not_ use:
     overrides`](https://doc.rust-lang.org/cargo/reference/overriding-dependencies.html#paths-overrides))
 - [pre-release
   versions](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#pre-releases)
-
-because they are impossible to apply to transient dependencies while achieving
-our [goals](#goals).
+  - As per
+    [rust-lang/cargo#2222](https://github.com/rust-lang/cargo/issues/2222#issuecomment-1331241110),
+    having/supporting/managing multiple pre-release channels "is a non-starter.
+    If `clap v3` had to have a separate channel for each pre-release breaking
+    change, we would have run out of well-recognized channel names."
 
 ## version streams
 
@@ -198,163 +201,8 @@ metadata suffix helps with:
   `lite`-enabled libraries, and on the side of consumers).
 
 (It _would_ be clearer to have suffixes `+LITE_ON_NIGHTLY` and
-`+FULL_ON_NIGHTLY`, but `cargo` refuses underscores in the metadata. Hyphens are ugly.)
-
-- _ok_ to auto-_update_ Cargo._lock_ to `-STOP`
-- _bad_ to auto-_upgrade_ Cargo._toml_ to `-STOP`
-- _bad_ to auto-_add_ Cargo._toml_ to `-STOP`
-
-that is:
-
-- `          ...`
-- `1.0.0-full.2.4`
-  - these _libraries_ themselves can (optionally, but recommended) import
-    `lite="0.1.0+full"` (_not_ exact version, so no `lite="=..."`, but
-    default/caret matching, so it can update to/match the below versions).
-- `1.0.0-full.2.5`
-  - in doctests/unit tests/integration tests (of consumer libraries), import as
-    a _dev_ dependency either
-    - every `lite-enabled-library="=1.0.0-full.x.y"` (exact version) - but _not_
-      normally recommended as it pins this dependency; or
-    - `lite="=0.1.1+lite"` (exact version), so that it conflicts with
-      `lite="=0.1.2+STOP"` below. Recommended, as it updates to/matches any
-      newer versions of `lite-enabled-library`. Also, you don't need to repeat
-      that (specifying exact such version) for every `lite`-enabled dependency.
-    
-    Both ways prevent matching `0.1.2-STOP.*.*`, and hence the library crate and
-    its doctets/unit tests/integration tests _do_ link.
-- `          ...`
--
-- `1.0.0-lite.0.0`
-  - in consumer binaries, use this as a stopper, with the condition
-    being/including: `<1.0.0-lite.0.0`. Or use as per above
-    - every `lite-enabled-library="=1.0.0-full.x.y"` (exact version) - not
-      recommended; or
-    - `lite="=0.1.1+lite"` (recommended).
-- `           ...`
-- `1.0.0-lite.2.4`
-- `1.0.0-lite.2.5`
-- `          ...`
--
-- `1.0.0-STOP.0.0`
-  - import & include `no-link` - so it compiles for libraries only, as a fall
-    back
-  - import `lite="=1.0.2+STOP"` to conflict with the above `lite="=1.0.1+lite"`
-- `           ...`
-- `1.0.0-STOP.2.4`
-- `1.0.0-STOP.2.5`
-- `           ...`
-- `           ...`
-- `           ...`
-
-@TODO
-
-- +for-bin ===> extra cargo feature, and compile_error! if the user doesn't
-enable it.
-  - BUT: then automatic update to/match from `-lib` to `+for-bin` would fail!
-    - We DO want this automatic update.
-      - Do we?!
-- AND: do NOT have that extra cargo feature for `-lib` or `-lite`.
-
-`x.0.0-lib.y.z+for-lib` and `x.y.z+for-bin` versions are identical, except that:
-
-- `x.0.0-lib.y.z+for-lib` _will_ match/update to `x.0.0-lite.y.z+for-lib-dev`,
-  and will _also_ match/update to any `x.y.z+for-bin`,
-- but `x.0.0-lite.y.z+for-lib-dev` will _not_ match/update to any
-  `x.y.z+for-bin`. (More below.)
-
-`x.0.0-lite.y.z+for-lib-dev` is a lightweight version. It minimizes use of heavy
-dependencies. It is _not_ used by default, only if you request it as an exact
-version (see below). It's for (limited) development of libraries only.
-
-`x.y.z+for-bin` is published _before_ `x.0.0-lite.y.z`. That way, if there is
-explicit request for `x.0.0-lib.y.z`, any dependemts that specify/request the
-library with `version = "x.0.0-lib.y.z"` will _skip_ `x.0.0-lite.y.z` and will
-resolve to `x.y.z+for-bin`, so they continue to build with _full_ functionality.
-Fail-safe.
-
-Only when you specify/request an exact version of `flexsync` with exact version
-match, like `version = "=x.0.0-lite.y.z+for-lib-dev"`, you will not get the
-heavy proc macros compiled at all.
-
-### Rules of thumb
-
-- in dependents that themselves are (static) library crates, specify `version =
-  "1.0.0-lib.2.4+for-lib"`. Do _not_ specify it as an exact version (so do _not_
-  use the `=` inside the version string: `version = "=1.0.0-lib.2.4+for-lib"`).
-- in other types of crates (binary, shared object, proc macro...), specify
-  `version = "1.2.4+for-bin"`
-- use `version = "=1.0.0-lite.2.4+for-lib-dev"` only for local development of
-  (static) libraries. Never publish it - change it to one of the above before
-  publishing.
-
-### No patch-only updates for libraries
-
-Unlike common `x.y.z` (non-pre-release) versioning, with `lite` versioning
-consumers that themselves are (static) libraries can't restrict/limit any future
-updates to patch-level (without a little extra work). That would restrict the
-updates to stay within the same _minor_ version (and also within its _major_
-version, of course).
-
-We trade that fine control for development speed. And really, dependent
-libraries shouldn't need this fine control. There should not be any
-incompatible, or problematic, updates within the same major version.
-
-As per
-[rust-lang/cargo#2222](https://github.com/rust-lang/cargo/issues/2222#issuecomment-1331241110),
-(having/supporting/managing multiple pre-release channels) "is a non-starter. If
-`clap v3` had to have a separate channel for each pre-release breaking change,
-we would have run out of well-recognized channel names."
-
-If a dependent library needs to specify an _exact minor_ version (or both an
-_exact minor_ version and an _exact patch_ version) of a library dependency that
-is `lite`-versioned, create another crate and use [Cargo Reference > Specifying
-Dependencies > Tilde
-Requirements](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#tilde-requirements)
-to create pre-release "channels/streams".
-
-@TODO This limitation applies only if the consumers also want to support the
-"lite" mode/version. Otherwise they can just use the non-pre-release version
-(one with `+bin` metadata suffix).
-
-## Preventing lite versions from matching the +bin versions
-
-`x.0.0-lite.y.z+for-lib-dev` will _not_ match/update to any `x.y.z+for-bin`,
-because they both depend on fixed _different minor_ versions (but both within
-the _same major_ version) of `lite` (using `version="=...").
-
-Versions of `lite` crate itself:
-
-| `lite` crate itself   | version operator | version match    |
-| --------------------- | ---------------- | ---------------- |
-| `0.1.0+full`          | default/caret    | ` 0.1.0+full`    |
-|                       |                  | `^0.1.0+full`    |
-| `0.1.1+lite`          | exact            | `=0.1.1+lite`    |
-| `0.1.2+for-bin`       | exact            | `=0.1.2+for-bin` |
-|                       |                  |                  |
-| @TODO                 |                  |                  |
-|                       |                  |                  |
-| `0.1.2+pinned`        |                  |                  |
-| `0.1.2+pinned-only`   |                  |                  |
-| `0.1.2+fixed`         |                  |                  |
-|                       |                  |                  |
-| `0.1.2+for-bin-only`  |                  |                  |
-|                       |                  |                  |
-| ???                   |                  |                  |
-| ``                    |                  |                  |
-|                       |                  |                  |
-|                       |                  |                  |
-|                       |                  |                  |
-|                       |                  |                  |
-
-@TODO
-
-0.0.0-lib-lite <- linked with exact ="= version" <--- _-lib-lite._, so that
-_-lib-lite._ _CAN'T_ auto-update to/match (the next, or any newer) *+for-bin.
-
-@TODO
-
-0.0.1-for-bin <- linked with exact ="= version" <--- 1.1.4+for-bin
+`+FULL_ON_NIGHTLY`, but `cargo` refuses underscores in the metadata. Hyphens are
+ugly.)
 
 ## special: symlinks
 
@@ -363,7 +211,7 @@ them, if you want to use it (as a dependency) locally (which we do _not_
 recommend anyway).
 
 That does _not_ affect `crates.io` or any crates that depend on `lite` from
-`crates.io`. `lite`-anbled crates and any dependents do _not_ need symlinks in order to use `lite`.
+`crates.io`. You do _not_ need symlinks in order to use `lite`.
 
 ## special: handling nightly-only crates
 
@@ -372,44 +220,49 @@ with using a "floating"/unpinned recent `nightly`. _Not_ if you need to pin a
 specific (date-based) version of `nightly` Rust.
 
 That's because in `rust-version` in `Cargo.toml` we specify Rust version
-_number_. It can't be written as `nightly`, or be a chosen date-based
-`nightly`, or enforce it to be `nightly`. Normally, current `nightly` is two
-minor versions ahead of current `stable`. So, whatever future Rust version
+_number_. It can't be written as `nightly`, or be a chosen date-based `nightly`,
+or enforce it to be `nightly`. Normally, the current `nightly` is two minor
+versions ahead of the current `stable`. So, whatever future Rust version
 _number_ (that is, higher than _current_ `stable`, therefore _currently_
 `nightly`) we choose in `rust-version` in `Cargo.toml`, it _will_ become a
 `stable` version _number_, within 12 weeks (or within 6 weeks, depending on
 which `nightly` version you use).
 
-We do check that `+LITE` and `+NIGHTLY` are used with `nightly` toolchain only. (The
-check is in [`src/root.rs`](src/root.rs) ->
-`_VERIFY_ON_LITE_CONST`.) But, (again) `lite` crate can't
-_choose_ the toolchain being used by the dependent (root) crate/package.
+We do check that `+LITE` and `+NIGHTLY` are used with `nightly` toolchain only.
+(The check is in [`src/root.rs`](src/root.rs) -> `_VERIFY_ON_LITE_CONST`.) But,
+(again) `lite` crate can't _choose_ the toolchain being used by the dependent
+(root) crate/package.
 
-The core problem: Because of the above, we _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`)
-as those `nightly` version numbers become `stable` version numbers. That works
-well with `stable`-compatible crates, and with "floating" (unpinned)
-`nightly`-compatible crates. However, that on its own doesn't work with (`nightly`-only) crates
-that need a _pinned_ (date-based) version of `nightly`.
+The core problem: Because of the above, we _have_ to yank `+LITE` and `+NIGHTLY`
+versions (of `lite`) as those `nightly` version numbers become `stable` version
+numbers. That works well with `stable`-compatible crates, and with "floating"
+(unpinned) `nightly`-compatible crates. However, that on its own doesn't work
+with (`nightly`-only) crates that need a _pinned_ (date-based) version of
+`nightly`.
 
 Solution:
 
-1. Include `+NIGHTLY`-version-of-your-`lite`-based `Cargo.lock` in your GIT/version
-   control repository. That will continue to work even once that `+NIGHTLY`
-   version of `lite` gets yanked.
-2. Include `+LITE`-version-of-your-`lite`-based `Cargo+LITE.lock` (a copy of
-   `Cargo.lock` when using a `+LITE` version of `lite`).
+1. Include `+NIGHTLY`-based `Cargo.lock` in your GIT/version control repository.
+   That will continue to work even once that `+NIGHTLY` version of `lite` gets
+   yanked. And,
+2. include `+LITE`-based `Cargo.lock` (renamed to `Cargo+LITE.lock`). And it
+   helps also to store `+LITE`-based `Cargo.toml` as `Cargo+LITE.toml`.
 
 This does not work for common (static) library crates (and it shouldn't be
 needed there). It works where expected: For workspaces or binary/shared
 object/wasm... "root" crates.
 
-If you are `lite`-enabling an existing pinned-`nightly`-only crate/workspace, you'll need to manually tweak your `Cargo.lock`. There you need to update `checksum` for `lite` to a respective value from <CARGO_LOCK_CHECKSUMS.md>.
+If you are `lite`-enabling an existing pinned-`nightly`-only crate/workspace,
+you'll need to manually tweak your `Cargo.lock`. There you need to update
+`checksum` for `lite` to a respective value from <CARGO_LOCK_CHECKSUMS.md>.
 
 ## See also
 
-- [Cargo Reference > Specifying Dependencies >Version
-  metadata](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#version-metadata) and
-- [`semver::BuildMetadata` -> Syntax](https://docs.rs/semver/latest/semver/struct.BuildMetadata.html#syntax).
+- [Cargo Reference > Specifying Dependencies > Version
+  metadata](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#version-metadata)
+  and
+- [`semver::BuildMetadata` ->
+  Syntax](https://docs.rs/semver/latest/semver/struct.BuildMetadata.html#syntax).
 
 ## Third party/related issues and Announcements
 
