@@ -154,30 +154,30 @@ Any `lite`-enabled Rust library should have three alternating "streams" of
 versions. Or, each release/"logical" version has a triplet of three "physical"
 versions:
 
-|                                                             | full functionality   | `lite` development only | full functionality on `nightly` only |
-| ----------------------------------------------------------- | -------------------- | ----------------------- | ------------------------------------ |
-| (your or 3rd party) _library_ version                       | `x.y.0+FULL`         | `x.y.1+LITE`            | `x.y.2+NIGHTLY`                      |
-| `...`                                                       | `x.y.3+FULL`         | `x.y.4+LITE`            | `x.y.5+NIGHTLY`                      |
-| `...`                                                       | `x.y.6+FULL`         | `x.y.7+LITE`            | `x.y.8+NIGHTLY`                      |
-| `...`                                                       | `...`                | `...`                   | `...`                                |
-|                                                             |                      |                         |                                      |
-| _full_ functionality on toolchain                           | `stable` & `nightly` |                         | `nightly`                            |
-| default (resolves to, and used by `cargo add`) on toolchain | `stable`             |                         | `nightly`                            |
-|                                                             |                      |                         |                                      |
-| for `test, doc, example, bin`                               | ✓                    |                         | ✓                                    |
-| for `lite`-enabled dev only (will _not_ link)               |                      | ✓                       |                                      |
-|                                                             |                      |                         |                                      |
-| newest/highest published version                            |                      |                         | ✓                                    |
-| _yanked_ every 6 weeks                                      |                      | ✓                       | ✓                                    |
-|                                                             |                      |                         |                                      |
-| needs to commit `Cargo.lock`                                |                      |                         | ✓                                    |
-| needs manual switch in `Cargo.toml` to `x.y.z+FULL`         |                      |                         | ✓                                    |
-|                                                             |                      |                         |                                      |
-| specifies version of `lite` as                              | `0.2.0+FULL`         | `0.2.0+FULL`            | `0.2.0+NIGHTLY`                      |
-| resolves version of `lite` to                               | `0.2.0+FULL`         | `0.2.1+LITE`            | `0.2.2+NIGHTLY`                      |
-|                                                             |                      |                         |                                      |
-| specifies `default-features=false` for `lite`               | ✓                    | ✓                       | ✓                                    |
-| specifies _features_ of `lite`                              |                      | `["lite_on_nightly"]`   |                                      |
+| functionality:                                               | full functionality   | `lite` development only | full  on `nightly` |
+| ------------------------------------------------------------ | -------------------- | ----------------------- | ------------------ |
+| (your or 3rd party) _library_ version                        | `x.y.0+FULL`         | `x.y.1+LITE`            | `x.y.2+NIGHTLY`    |
+| `...`                                                        | `x.y.3+FULL`         | `x.y.4+LITE`            | `x.y.5+NIGHTLY`    |
+| `...`                                                        | `x.y.6+FULL`         | `x.y.7+LITE`            | `x.y.8+NIGHTLY`    |
+| `...`                                                        | `...`                | `...`                   | `...`              |
+|                                                              |                      |                         |                    |
+| _full_ functionality on toolchain:                           | `stable` & `nightly` |                         | `nightly`          |
+| default (resolves to, and used by `cargo add`) on toolchain: | `stable`             |                         | `nightly`          |
+|                                                              |                      |                         |                    |
+| for `test, doc, example, bin`                                | ✓                    |                         | ✓                  |
+| for `lite`-enabled dev only (will _not_ link)                |                      | ✓                       |                    |
+|                                                              |                      |                         |                    |
+| newest/highest published version                             |                      |                         | ✓                  |
+| _yanked_ every 6 weeks                                       |                      | ✓                       | ✓                  |
+|                                                              |                      |                         |                    |
+| needs to commit `Cargo.lock`                                 |                      |                         | ✓                  |
+| needs manual switch in `Cargo.toml` to `x.y.z+FULL`          |                      |                         | ✓                  |
+|                                                              |                      |                         |                    |
+| specifies version of `lite` as                               | `0.2.0+FULL`         | `0.2.0+FULL`            | `0.2.0+NIGHTLY`    |
+| resolves version of `lite` to                                | `0.2.0+FULL`         | `0.2.1+LITE`            | `0.2.2+NIGHTLY`    |
+|                                                              |                      |                         |                    |
+| specifies `default-features=false` for `lite` crate          | ✓                    | ✓                       | ✓                  |
+| specifies _features_ of `lite`                               |                      | `["lite_on_nightly"]`   |                    |
 
 - `stable` toolchain acts as a stopper. It prevents majority of developers (on
   `stable`) from using `+LITE` or `+NIGHTLY` unintentionally.
@@ -194,8 +194,7 @@ metadata suffix helps with:
   `lite`-enabled libraries, and on the side of consumers).
 
 (It _would_ be clearer to have suffixes `+LITE_ON_NIGHTLY` and
-`+FULL_ON_NIGHTLY`, but `cargo` refuses underscores and dashes in the metadata
-and it requires it to be alphanumeric.)
+`+FULL_ON_NIGHTLY`, but `cargo` refuses underscores in the metadata. Hyphens are ugly.)
 
 - _ok_ to auto-_update_ Cargo._lock_ to `-STOP`
 - _bad_ to auto-_upgrade_ Cargo._toml_ to `-STOP`
@@ -359,8 +358,8 @@ This repository uses symlinks. You need an OS and a filesystem that supports
 them, if you want to use it (as a dependency) locally (which we do _not_
 recommend anyway).
 
-That does _not_ affect `crates.io` or any consumers that depend on `lite` from
-`crates.io`.
+That does _not_ affect `crates.io` or any crates that depend on `lite` from
+`crates.io`. `lite`-anbled crates and any dependents do _not_ need symlinks in order to use `lite`.
 
 ## special: handling nightly-only crates
 
@@ -369,7 +368,7 @@ with using a "floating"/unpinned recent `nightly`. _Not_ if you need to pin a
 specific (date-based) version of `nightly` Rust.
 
 That's because in `rust-version` in `Cargo.toml` we specify Rust version
-_number_, but that can't specify it as `nightly`, be a chosen date-based
+_number_. It can't be written as `nightly`, or be a chosen date-based
 `nightly`, or enforce it to be `nightly`. Normally, current `nightly` is two
 minor versions ahead of current `stable`. So, whatever future Rust version
 _number_ (that is, higher than _current_ `stable`, therefore _currently_
@@ -377,33 +376,36 @@ _number_ (that is, higher than _current_ `stable`, therefore _currently_
 `stable` version _number_, within 12 weeks (or within 6 weeks, depending on
 which `nightly` version you use).
 
-We _do_ ensure that `+LITE` and `+NIGHTLY` are used with `nightly` only (the
-check is in [`version_lite/src/central.rs`](version_nightly/src/central.rs) ->
-`_VERIFY_ON_LITE_CONST` and the same for `version_nightly/`). But we can't
+We do check that `+LITE` and `+NIGHTLY` are used with `nightly` toolchain only. (The
+check is in [`src/root.rs`](src/root.rs) ->
+`_VERIFY_ON_LITE_CONST`.) But, (again) `lite` crate can't
 _choose_ the toolchain being used by the dependent (root) crate/package.
 
-The core problem: We _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`)
+The core problem: Because of the above, we _have_ to yank `+LITE` and `+NIGHTLY` versions (of `lite`)
 as those `nightly` version numbers become `stable` version numbers. That works
 well with `stable`-compatible crates, and with "floating" (unpinned)
-`nightly`-compatible crates. However, it doesn't work with `nightly`-only crates
+`nightly`-compatible crates. However, that on its own doesn't work with (`nightly`-only) crates
 that need a _pinned_ (date-based) version of `nightly`.
 
 Solution:
 
-1. Include `+NIGHTLY`-version-of-`lite`-based `Cargo.lock` in your GIT/version
+1. Include `+NIGHTLY`-version-of-your-`lite`-based `Cargo.lock` in your GIT/version
    control repository. That will continue to work even once that `+NIGHTLY`
    version of `lite` gets yanked.
-2. Include `+LITE`-version-of-`lite`-based `Cargo+LITE.lock` (a copy of
+2. Include `+LITE`-version-of-your-`lite`-based `Cargo+LITE.lock` (a copy of
    `Cargo.lock` when using a `+LITE` version of `lite`).
 
 This does not work for common (static) library crates (and it shouldn't be
 needed there). It works where expected: For workspaces or binary/shared
 object/wasm... "root" crates.
 
+If you are `lite`-enabling an existing pinned-`nightly`-only crate/workspace, you'll need to manually tweak your `Cargo.lock`. There you need to update `checksum` for `lite` to a respective value from <CARGO_LOCK_CHECKSUMS.md>.
+
 ## See also
 
 - [Cargo Reference > Specifying Dependencies >Version
-  metadata](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#version-metadata).
+  metadata](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#version-metadata) and
+- [`semver::BuildMetadata` -> Syntax](https://docs.rs/semver/latest/semver/struct.BuildMetadata.html#syntax).
 
 ## Third party/related issues and Announcements
 

@@ -10,7 +10,7 @@
 [package]
 name = "lite"
 
- version = "0.1.0+FULL"
+ version = "0.1.0+FULL-e.e"
 #
 #version = "0.1.1+LITE"
 #
@@ -28,7 +28,7 @@ edition = "2021"
 license = "BSD-2-Clause OR Apache-2.0 OR MIT"
 
 authors = ["Peter Lyons Kehl<peter.kehl@gmail.com>"]
-description = "Helping libraries to have lightweight compile time-only versions. That speeds up development."
+description = "Help libraries to have lightweight compile time-only versions. Speed up development."
 
 categories = ["no-std", "no-std::no-alloc", "rust-patterns"]
 keywords = ["lightweight", "lite", "no-std", "no_std", "rust-patterns"]
@@ -39,7 +39,10 @@ repository = "https://github.com/flexsync-rs/lite"
 # - shared_src/, shared_tests/ and version_full/ would be otherwise added only for +FULL version (in
 #   the root of this GIT repository), but we list it here even in `version_lite/Cargo.toml` and
 #   `version_nightly/Cargo.toml`, so as to make this consistent
-exclude = [".gitignore", ".markdownlint.json", "rust-toolchain.toml", "shared_src/**", "shared_tests/**", "version_full/**"]
+exclude = [
+    ".gitignore", ".markdownlint.json", "CARGO_LOCK_CHECKSUMS.md", "CONTRIBUTING.md",
+    "rust-toolchain.toml", "shared_src/**", "shared_tests/**", "version_full/**"
+]
 
 [lints.rust]
 # We do allow unexpected_cfgs locally, so that we can have all checks in src/lib.rs instead of

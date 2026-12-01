@@ -20,7 +20,7 @@
 
 ## publishing and yanking
 
-The publishing (and yanking) timeline/sequence matters, and it does _not_ follow
+The sequence of both publishing and yanking matters. It does _not_ follow
 the (trivial) version ordering.
 
 _Never_ allow a `+LITE` version to be the highest published one. That would
@@ -62,11 +62,17 @@ feature `lite_on_nightly` is enabled).
 
 ### yanking
 
-Yank in the reverse order:
+#### before yanking
+
+Before yanking any `+LITE` version and then its respective `+NIGHTLY` version, create a temporary dummy dependent crate. Extract the `checksum` from that dependent's `Cargo.lock`, and prepend it to <CARGO_LOCK_CHECKSUMS.md>.
+
+#### actual yanking
+
+Yank in the order reverse to publishing:
 
 1. `+LITE` - _before_ yanking any of the following:
 2. `+NIGHTLY` - but only _after_ the respective `+LITE` has been yanked.
-3. `+FULL` - after both previous
+3. `+FULL` - after both previous. Only if needed (of course).
 
 ## TODO
 
