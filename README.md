@@ -154,30 +154,34 @@ Any `lite`-enabled Rust library should have three alternating "streams" of
 versions. Or, each release/"logical" version has a triplet of three "physical"
 versions:
 
-| functionality:                                               | full functionality   | `lite` development only | full  on `nightly` |
-| ------------------------------------------------------------ | -------------------- | ----------------------- | ------------------ |
-| (your or 3rd party) _library_ version                        | `x.y.0+FULL`         | `x.y.1+LITE`            | `x.y.2+NIGHTLY`    |
-| `...`                                                        | `x.y.3+FULL`         | `x.y.4+LITE`            | `x.y.5+NIGHTLY`    |
-| `...`                                                        | `x.y.6+FULL`         | `x.y.7+LITE`            | `x.y.8+NIGHTLY`    |
-| `...`                                                        | `...`                | `...`                   | `...`              |
-|                                                              |                      |                         |                    |
-| _full_ functionality on toolchain:                           | `stable` & `nightly` |                         | `nightly`          |
-| default (resolves to, and used by `cargo add`) on toolchain: | `stable`             |                         | `nightly`          |
-|                                                              |                      |                         |                    |
-| for `test, doc, example, bin`                                | ✓                    |                         | ✓                  |
-| for `lite`-enabled dev only (will _not_ link)                |                      | ✓                       |                    |
-|                                                              |                      |                         |                    |
-| newest/highest published version                             |                      |                         | ✓                  |
-| _yanked_ every 6 weeks                                       |                      | ✓                       | ✓                  |
-|                                                              |                      |                         |                    |
-| needs to commit `Cargo.lock`                                 |                      |                         | ✓                  |
-| needs manual switch in `Cargo.toml` to `x.y.z+FULL`          |                      |                         | ✓                  |
-|                                                              |                      |                         |                    |
-| specifies version of `lite` as                               | `0.2.0+FULL`         | `0.2.0+FULL`            | `0.2.0+NIGHTLY`    |
-| resolves version of `lite` to                                | `0.2.0+FULL`         | `0.2.1+LITE`            | `0.2.2+NIGHTLY`    |
-|                                                              |                      |                         |                    |
-| specifies `default-features=false` for `lite` crate          | ✓                    | ✓                       | ✓                  |
-| specifies _features_ of `lite`                               |                      | `["lite_on_nightly"]`   |                    |
+<!-- markdownlint-disable MD013 -->
+| functionality:                                 | full on `stable`     | `lite` dev. on `nightly` | full  on `nightly` |
+| -----------------------------------------------| -------------------- | ------------------------ | ------------------ |
+| (your or 3rd party) _library_ version          | `x.y.0+FULL`         | `x.y.1+LITE`             | `x.y.2+NIGHTLY`    |
+| `...`                                          | `x.y.3+FULL`         | `x.y.4+LITE`             | `x.y.5+NIGHTLY`    |
+| `...`                                          | `x.y.6+FULL`         | `x.y.7+LITE`             | `x.y.8+NIGHTLY`    |
+| `...`                                          | `...`                | `...`                    | `...`              |
+|                                                |                      |                          |                    |
+| _full_ functionality on toolchain              | `stable` & `nightly` |                          | `nightly`          |
+| default (resolves to & used by `cargo add`) on | `stable`             |                          | `nightly`          |
+|                                                |                      |                          |                    |
+| for `test, doc, example, bin`                  | ✓                    | only for `cargo check`   | ✓                  |
+| for `lite`-enabled dev. only (will _not_ link) |                      |                          |                    |
+|                                                |                      |                          |                    |
+| highest published version                      |                      |                          | ✓                  |
+| _yanked_ every 6-12 weeks                      |                      | ✓                        | ✓                  |
+|                                                |                      |                          |                    |
+| needs to commit `Cargo.lock`                   |                      | ✓ as `Cargo+LITE.lock`   | ✓                  |
+| `cargo add` needs a constraint `crate@x.y.z`   |                      |                          | ✓                  |
+|                                                |                      |                          |                    |
+| specified version `x.y.0+FULL` resolves to     | `x.y.0+FULL`         | `x.y.1+LITE`             | `x.y.2+NIGHTLY`    |
+| specified version `x.y.3+FULL` resolves to     | `x.y.3+FULL`         | `x.y.4+LITE`             | `x.y.5+NIGHTLY`    |
+| specified version `x.y.6+FULL` resolves to     | `x.y.6+FULL`         | `x.y.7+LITE`             | `x.y.8+NIGHTLY`    |
+| `...`                                          | `...`                | `...`                    | `...`              |
+|                                                |                      |                          |                    |
+| specify `default-features=false` for `lite`    | ✓                    | ✓                        | ✓                  |
+| specify _features_ of `lite`                   |                      | `["lite_on_nightly"]`    |                    |
+<!-- markdownlint-enable -->
 
 - `stable` toolchain acts as a stopper. It prevents majority of developers (on
   `stable`) from using `+LITE` or `+NIGHTLY` unintentionally.
